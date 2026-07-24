@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TU Y SOLO TU — Vista previa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,500&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15120F;
+    --ink-soft:#2A2521;
+    --paper:#F3ECE1;
+    --paper-2:#EAE1D2;
+    --fucsia:#C93B6E;
+    --fucsia-dark:#8E2A4E;
+    --ocre:#D9A441;
+    --sage:#7C8B6F;
+    --line: rgba(21,18,15,0.14);
+    --mood: var(--fucsia);
+    --font-display:'Bodoni Moda', serif;
+    --font-body:'Work Sans', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);font-family:var(--font-body);color:var(--paper);}
+  .stage{
+    display:flex; gap:40px; align-items:flex-start; justify-content:center;
+    padding:48px 24px; flex-wrap:wrap;
+  }
+  .rail{
+    width:200px; padding-top:8px;
+  }
+  .rail .eyebrow{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ocre); margin:0 0 14px;
+  }
+  .rail h1{
+    font-family:var(--font-display); font-weight:700; font-size:26px; line-height:1.05;
+    margin:0 0 24px; color:var(--paper);
+  }
+  .step{
+    display:flex; align-items:baseline; gap:10px; padding:9px 0; cursor:pointer;
+    border-bottom:1px solid rgba(243,236,225,0.1); font-size:13px; color:rgba(243,236,225,0.55);
+    transition:color .15s;
+  }
+  .step:hover{color:var(--paper);}
+  .step.active{color:var(--paper);}
+  .step .n{font-family:var(--font-mono); font-size:11px; color:var(--mood); min-width:20px;}
+  .frame-wrap{ display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .mood-tag{
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:rgba(243,236,225,0.45);
+  }
+  .phone{
+    width:340px; height:700px; background:var(--paper); border-radius:34px;
+    border:6px solid var(--ink-soft); position:relative; overflow:hidden;
+    box-shadow: 0 0 0 1px rgba(243,236,225,0.06);
+  }
+  .ribbon{
+    height:5px; width:100%; background:var(--mood); transition:background .4s ease;
+  }
+  .screen{ display:none; height:calc(100% - 5px); overflow-y:auto; color:var(--ink); }
+  .screen.active{ display:flex; flex-direction:column; }
+  .screen::-webkit-scrollbar{width:0;}
+  .pad{ padding:22px 22px 26px; flex:1; display:flex; flex-direction:column; }
+  .eyebrow-scr{
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--fucsia-dark); margin:0 0 6px;
+  }
+  h2.scr-title{
+    font-family:var(--font-display); font-weight:500; font-size:28px; line-height:1.08;
+    margin:0 0 10px; color:var(--ink);
+  }
+  p.scr-sub{ font-size:13px; line-height:1.5; color:var(--ink-soft); margin:0 0 20px; opacity:.75; }
+  .btn{
+    font-family:var(--font-body); font-weight:500; font-size:13px; letter-spacing:.02em;
+    padding:13px 18px; border-radius:2px; border:none; cursor:pointer; text-align:center;
+    background:var(--ink); color:var(--paper); width:100%;
+  }
+  .btn.ghost{ background:transparent; border:1px solid var(--ink); color:var(--ink); }
+  .btn.mood{ background:var(--mood); color:var(--paper); transition:background .4s ease;}
+  .stack{ display:flex; flex-direction:column; gap:10px; margin-top:auto; }
+  .avatar-box{
+    flex:1; border:1px dashed var(--line); border-radius:2px; display:flex;
+    align-items:center; justify-content:center; margin:6px 0 18px; position:relative;
+    background: repeating-linear-gradient(135deg, rgba(21,18,15,0.02) 0 10px, transparent 10px 20px);
+  }
+  .silhouette{ width:78px; height:180px; opacity:.85; }
+  .field{ margin-bottom:12px; }
+  .field label{
+    display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-soft); opacity:.6; margin-bottom:4px;
+  }
+  .field input{
+    width:100%; border:none; border-bottom:1px solid var(--line); background:transparent;
+    font-family:var(--font-mono); font-size:14px; padding:6px 0; color:var(--ink); outline:none;
+  }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .swatches{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .swatch{
+    width:34px; height:34px; border-radius:50%; cursor:pointer; border:2px solid transparent;
+    transition:border .15s, transform .15s;
+  }
+  .swatch.sel{ border-color:var(--ink); transform:scale(1.08); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .chip{
+    font-family:var(--font-mono); font-size:11px; padding:7px 12px; border-radius:14px;
+    border:1px solid var(--line); cursor:pointer; color:var(--ink-soft); background:transparent;
+  }
+  .chip.sel{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .step3{ font-family:var(--font-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); opacity:.5; margin-bottom:14px; display:flex; gap:14px;}
+  .step3 span.on{ color:var(--fucsia-dark); opacity:1; }
+  .catalog-row{ display:flex; gap:10px; overflow-x:auto; padding:4px 0 14px; }
+  .garment{
+    min-width:74px; height:96px; background:var(--paper-2); border:1px solid var(--line);
+    border-radius:2px; flex-shrink:0; display:flex; align-items:flex-end; padding:6px;
+    font-family:var(--font-mono); font-size:9px; color:var(--ink-soft);
+  }
+  .brand-filters{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .brand-tag{ font-family:var(--font-mono); font-size:9px; padding:4px 8px; border:1px solid var(--line); border-radius:10px; color:var(--ink-soft); }
+  .fork{ display:flex; flex-direction:column; gap:10px; margin-top:auto; }
+  .fork .btn{ display:flex; align-items:center; justify-content:space-between; padding:16px 18px; }
+  .canvas-box{
+    flex:1; border:1px solid var(--line); border-radius:2px; margin:6px 0 16px;
+    background:var(--paper-2); position:relative; display:flex; align-items:center; justify-content:center;
+  }
+  .tool-row{ display:flex; gap:8px; margin-bottom:16px; }
+  .tool{ flex:1; font-family:var(--font-mono); font-size:9px; text-align:center; border:1px solid var(--line); padding:9px 4px; border-radius:2px; color:var(--ink-soft); }
+  .order-line{ display:flex; justify-content:space-between; font-size:12px; padding:9px 0; border-bottom:1px solid var(--line); color:var(--ink-soft); }
+  .order-line b{ color:var(--ink); font-weight:500; }
+  .total{ display:flex; justify-content:space-between; padding:14px 0; font-family:var(--font-display); font-size:20px; color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="rail">
+    <p class="eyebrow">Fase 1 — UX/UI</p>
+    <h1>Flujo crítico<br>de navegación</h1>
+    <div id="steps"></div>
+    <p class="mood-tag" style="margin-top:18px;">La franja superior del teléfono cambia de tono según el color y la emoción elegidos en la pantalla 4 — así se siente la lógica emocional en todo el recorrido.</p>
+  </div>
+
+  <div class="frame-wrap">
+    <div class="mood-tag" id="mood-label">01 — bienvenida y registro</div>
+    <div class="phone">
+      <div class="ribbon" id="ribbon"></div>
+      <div id="screens"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const moodColors = {
+  alegre:'#D9A441', euforia:'#C93B6E', calma:'#7C8B6F', entusiasmada:'#C93B6E',
+  triste:'#5B7A9B', irritable:'#B4472F', ansiosa:'#8E2A4E', furiosa:'#8E2A4E',
+  'con miedo':'#5B5B7A', relajada:'#7C8B6F', tranquila:'#7C8B6F'
+};
+const colorSwatches = ['#B4472F','#3E5C8A','#D9A441','#4E6B3A','#D9772F','#6E4E8A','#C93B6E','#7A5240','#F3ECE1','#15120F','#8A8A82','#C93B6E'];
+
+const steps = [
+  {t:'Bienvenida y registro', sub:'El vestíbulo'},
+  {t:'Levantamiento biométrico', sub:'Ingreso de datos'},
+  {t:'Renderizado del avatar', sub:'Presentación 3D'},
+  {t:'Parametrización del estilo', sub:'Color · entorno · emoción'},
+  {t:'Armario virtual', sub:'Catálogo de marcas'},
+  {t:'Decisión', sub:'Carrito o estudio'},
+  {t:'Estudio de creación', sub:'Lienzo de diseño'},
+  {t:'Checkout', sub:'Cierre del pedido'},
+];
+
+const railEl = document.getElementById('steps');
+steps.forEach((s,i)=>{
+  const d = document.createElement('div');
+  d.className = 'step'+(i===0?' active':'');
+  d.dataset.i = i;
+  d.innerHTML = `<span class="n">${String(i+1).padStart(2,'0')}</span><span>${s.t}</span>`;
+  d.onclick = ()=>go(i);
+  railEl.appendChild(d);
+});
+
+const screensHtml = [
+`<div class="screen active" data-i="0"><div class="pad">
+  <p class="eyebrow-scr">01 · el vestíbulo</p>
+  <h2 class="scr-title">Tu estilo,<br>a tu medida.</h2>
+  <p class="scr-sub">Crea tu avatar 3D y diseña un armario que reacciona a como te sientes.</p>
+  <div class="avatar-box"><svg class="silhouette" viewBox="0 0 60 140"><ellipse cx="30" cy="18" rx="13" ry="15" fill="none" stroke="#15120F" stroke-width="1.2"/><path d="M17 34 Q30 30 43 34 L47 90 Q30 100 13 90 Z" fill="none" stroke="#15120F" stroke-width="1.2"/><path d="M13 90 L17 135 M47 90 L43 135" stroke="#15120F" stroke-width="1.2" fill="none"/></svg></div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(1)">Crear mi cuenta</button>
+    <button class="btn ghost" onclick="go(1)">Ya tengo cuenta</button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="1"><div class="pad">
+  <p class="eyebrow-scr">02 · levantamiento biométrico</p>
+  <h2 class="scr-title">Tus medidas exactas.</h2>
+  <p class="scr-sub">Sube una foto con postura guiada e ingresa tus datos estructurales.</p>
+  <div class="avatar-box" style="height:96px; margin-bottom:16px;"><span style="font-family:var(--font-mono); font-size:10px; color:var(--ink-soft); opacity:.6;">SUBIR FOTOGRAFÍA</span></div>
+  <div class="row2">
+    <div class="field"><label>Busto (cm)</label><input placeholder="92"></div>
+    <div class="field"><label>Cintura (cm)</label><input placeholder="70"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>Cadera (cm)</label><input placeholder="98"></div>
+    <div class="field"><label>Altura (cm)</label><input placeholder="165"></div>
+  </div>
+  <div class="field"><label>Talla de zapatos</label><input placeholder="37"></div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(2)">Generar mi avatar</button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="2"><div class="pad">
+  <p class="eyebrow-scr">03 · renderizado</p>
+  <h2 class="scr-title">Tu avatar 3D.</h2>
+  <p class="scr-sub">Gíralo 360° y confírmalo antes de vestirlo.</p>
+  <div class="avatar-box"><svg class="silhouette" viewBox="0 0 60 140" style="width:100px; height:220px;"><ellipse cx="30" cy="18" rx="13" ry="15" fill="none" stroke="#C93B6E" stroke-width="1.4"/><path d="M17 34 Q30 30 43 34 L47 90 Q30 100 13 90 Z" fill="none" stroke="#C93B6E" stroke-width="1.4"/><path d="M13 90 L17 135 M47 90 L43 135" stroke="#C93B6E" stroke-width="1.4" fill="none"/></svg></div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(3)">Vestir mi avatar</button>
+    <button class="btn ghost" onclick="go(1)">Repetir medidas</button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="3"><div class="pad">
+  <p class="eyebrow-scr">04 · el briefing del atuendo</p>
+  <h2 class="scr-title">¿Cómo te sientes hoy?</h2>
+  <div class="step3"><span class="on" id="l-color">color</span><span id="l-entorno">entorno</span><span id="l-emocion">emoción</span></div>
+  <p class="scr-sub" style="margin-bottom:8px;">Paso A — color protagonista</p>
+  <div class="swatches" id="colorSw"></div>
+  <p class="scr-sub" style="margin-bottom:8px;">Paso B — ocasión</p>
+  <div class="chips" id="chipsEntorno"></div>
+  <p class="scr-sub" style="margin-bottom:8px;">Paso C — estado de ánimo</p>
+  <div class="chips" id="chipsEmocion"></div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(4)">Ver recomendaciones</button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="4"><div class="pad">
+  <p class="eyebrow-scr">05 · armario virtual</p>
+  <h2 class="scr-title">Tu catálogo, curado.</h2>
+  <p class="scr-sub">Recomendado según tu color, entorno y emoción.</p>
+  <div class="brand-filters">
+    <span class="brand-tag">Zara</span><span class="brand-tag">H&amp;M</span><span class="brand-tag">Studio F</span><span class="brand-tag">Koaj</span><span class="brand-tag">Ela</span>
+  </div>
+  <div class="avatar-box" style="height:150px;"><svg class="silhouette" viewBox="0 0 60 140" style="width:60px; height:140px;"><ellipse cx="30" cy="18" rx="13" ry="15" fill="none" stroke="#15120F" stroke-width="1.2"/><path d="M17 34 Q30 30 43 34 L47 90 Q30 100 13 90 Z" fill="none" stroke="#15120F" stroke-width="1.2"/><path d="M13 90 L17 135 M47 90 L43 135" stroke="#15120F" stroke-width="1.2" fill="none"/></svg></div>
+  <div class="catalog-row">
+    <div class="garment">Vestido<br>Studio F</div>
+    <div class="garment">Blazer<br>Zara</div>
+    <div class="garment">Bolso<br>Ela</div>
+    <div class="garment">Tenis<br>Koaj</div>
+  </div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(5)">Continuar con este look</button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="5"><div class="pad">
+  <p class="eyebrow-scr">06 · bifurcación</p>
+  <h2 class="scr-title">¿Cómo quieres seguir?</h2>
+  <p class="scr-sub">Tienes un atuendo base listo.</p>
+  <div class="fork">
+    <button class="btn mood" onclick="go(7)">Ir al carrito <span>→</span></button>
+    <button class="btn ghost" onclick="go(6)">Entrar al estudio de creación <span>→</span></button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="6"><div class="pad">
+  <p class="eyebrow-scr">07 · lienzo de diseño</p>
+  <h2 class="scr-title">Hazlo tuyo.</h2>
+  <p class="scr-sub">Añade imágenes, frases o logos sobre la prenda base.</p>
+  <div class="tool-row">
+    <div class="tool">Subir<br>imagen</div>
+    <div class="tool">Añadir<br>texto</div>
+    <div class="tool">Escalar /<br>rotar</div>
+  </div>
+  <div class="canvas-box"><span style="font-family:var(--font-display); font-style:italic; font-size:20px; color:var(--fucsia-dark);">tu frase aquí</span></div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(7)">Aprobar diseño y comprar</button>
+  </div>
+</div></div>`,
+
+`<div class="screen" data-i="7"><div class="pad">
+  <p class="eyebrow-scr">08 · checkout</p>
+  <h2 class="scr-title">Resumen del pedido.</h2>
+  <div class="order-line"><span>Vestido customizado — Studio F</span><b>Talla M</b></div>
+  <div class="order-line"><span>Blazer — Zara</span><b>Talla S</b></div>
+  <div class="order-line"><span>Bolso — Ela</span><b>Único</b></div>
+  <div class="total"><span>Total</span><span>$412.000</span></div>
+  <div class="stack">
+    <button class="btn mood" onclick="go(0)">Confirmar y pagar</button>
+  </div>
+</div></div>`
+];
+
+document.getElementById('screens').innerHTML = screensHtml.join('');
+
+colorSwatches.forEach((c,i)=>{
+  const s = document.createElement('div');
+  s.className = 'swatch'+(i===6?' sel':'');
+  s.style.background = c;
+  s.onclick = ()=>{ document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel')); s.classList.add('sel'); setMood(c); };
+  document.getElementById('colorSw').appendChild(s);
+});
+
+const entornos = ['oficina','trabajo','parque','museo','cine','café','cita romántica','playa'];
+const emociones = ['alegre','euforia','calma','entusiasmada','triste','irritable','ansiosa','relajada'];
+function buildChips(list, containerId, selDefault){
+  const c = document.getElementById(containerId);
+  list.forEach((e,i)=>{
+    const el = document.createElement('div');
+    el.className = 'chip'+(e===selDefault?' sel':'');
+    el.textContent = e;
+    el.onclick = ()=>{ c.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); if(containerId==='chipsEmocion') setMood(moodColors[e]||'#C93B6E'); };
+    c.appendChild(el);
+  });
+}
+buildChips(entornos,'chipsEntorno','cita romántica');
+buildChips(emociones,'chipsEmocion','euforia');
+
+function setMood(hex){
+  document.documentElement.style.setProperty('--mood', hex);
+}
+
+function go(i){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', +s.dataset.i===i));
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('active', +s.dataset.i===i));
+  document.getElementById('mood-label').textContent = String(i+1).padStart(2,'0')+' — '+steps[i].t.toLowerCase();
+}
+go(0);
+</script>
+</body>
+</html>
